@@ -1,112 +1,204 @@
 # OpenDonate
 
-Open-source платформа, где авторы публикуют контент и получают поддержку от своей аудитории.
+**An open-source, self-hosted publishing platform for independent creators.**
 
-[Changelog](CHANGELOG.md) · [Issues](https://github.com/Alley1818/OpenDonate/issues)
+OpenDonate is a platform designed for creators who want to publish content, build an audience, and eventually receive direct support from their readers without depending on centralized creator platforms.
 
-> **Статус:** ранняя разработка. Функции и API могут меняться.
+The project focuses on content ownership, extensibility, and a modern publishing experience.
 
-## Зачем это нужно
+> **Project status:** Active development (Alpha). Features and APIs may change.
 
-Boosty и Patreon закрыты и доступны не всем авторам. OpenDonate задуман как простая, расширяемая альтернатива, которую можно развернуть у себя: автор сам контролирует свой контент и общение с аудиторией.
+## Why OpenDonate?
 
-## Возможности
+Most creator platforms require authors to operate within a centralized ecosystem, often with platform-specific restrictions, fees, and limited customization.
 
-**Реализовано**
-- Регистрация и аутентификация пользователей
-- Хеширование паролей (argon2)
-- JWT-авторизация через cookie
-- Создание и получение публикаций
+OpenDonate explores a different approach: a self-hosted platform where creators can manage their content and maintain control over their publishing environment.
 
-**В планах**
-- Публичная и платная видимость публикаций
-- Профили авторов
-- Уровни подписки
-- Интеграция платежей
-- Доступ к эксклюзивному контенту
-- Лайки и комментарии
-- Загрузка медиа
-- Поиск и рекомендации
-- Настройки пользователя
+The long-term goal is to combine a modern writing experience with community interaction, membership features, and cryptocurrency-based support.
 
-Подробности и прогресс смотри в [issues](https://github.com/Alley1818/OpenDonate/issues).
+## Features
 
-## Технологии
+### Implemented / In Development
 
-**Backend:** Python 3.11+, FastAPI, SQLAlchemy, PostgreSQL, Alembic, Pydantic, AuthX, pwdlib
-**Frontend:** React 18, Vite, JavaScript, lucide-react
+- User registration and authentication
+- JWT authentication using HTTP cookies
+- Secure password hashing with Argon2
+- Creator profiles and profile customization
+- Content publishing and editing
+- Public and restricted post visibility models
+- Post likes and image attachments
+- RESTful API with interactive documentation
+- Database migrations using Alembic
+- Automated backend tests with pytest
 
-## Структура проекта
+Some features are still being integrated or stabilized.
 
+### Planned
+
+- Rich-text article editor
+- Comments and discussions
+- Video attachments
+- Membership tiers and exclusive content
+- TON blockchain integration for creator support
+- Content bookmarks and drafts
+- Improved discovery and search
+- Additional customization options
+
+See [ROADMAP.md](ROADMAP.md) for planned development.
+
+## Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Backend | Python, FastAPI, Pydantic |
+| Database | PostgreSQL |
+| ORM | SQLAlchemy 2.0 |
+| Migrations | Alembic |
+| Authentication | AuthX, JWT, Argon2 |
+| Frontend | React, Vite, JavaScript |
+| HTTP | REST API |
+| Testing | pytest |
+| Infrastructure | Docker Compose |
+| Dependency Management | uv |
+
+## Architecture
+
+OpenDonate uses a React frontend communicating with a FastAPI backend through a REST API.
+
+The backend handles authentication, business logic, persistence, and content management. PostgreSQL stores application data, while Alembic manages database schema migrations.
+
+```text
+          React + Vite
+               |
+               | HTTP / REST
+               v
+          FastAPI Backend
+               |
+        Application Logic
+               |
+         SQLAlchemy ORM
+               |
+           PostgreSQL
 ```
-OpenDonate/
-├── <актуальная структура>
-```
 
-## Быстрый старт
+The project is structured to allow new functionality to be introduced incrementally without requiring a complete architectural redesign.
 
-### Требования
+## Getting Started
+
+### Prerequisites
+
 - Python 3.11+
-- PostgreSQL
-- Node.js и npm
+- Node.js and npm
+- PostgreSQL or Docker
+- uv
 - Git
 
-### 1. Клонируй репозиторий
+### Installation
+
+Clone the repository:
+
 ```bash
 git clone https://github.com/Alley1818/OpenDonate.git
 cd OpenDonate
 ```
 
-### 2. Установи зависимости бэкенда
+Install backend dependencies:
+
 ```bash
 uv sync
 ```
-или через pip:
-```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -e .
-```
 
-### 3. Настрой переменные окружения
-Скопируй пример и заполни своими значениями:
+Configure environment variables:
+
 ```bash
 cp .env.example .env
 ```
-```
-DATABASE_URL=postgresql+psycopg://username:password@localhost:5432/opendonate
-SECRET_KEY=your-secret-key
-```
-Никогда не коммить `.env` и не публикуй секретный ключ.
 
-### 4. Примени миграции
+Update `.env` with your local database credentials and application secrets.
+
+Start the PostgreSQL service using the repository's Docker Compose configuration, then apply database migrations:
+
 ```bash
-alembic upgrade head
+uv run alembic upgrade head
 ```
 
-### 5. Запусти бэкенд
+Start the backend:
+
 ```bash
-uvicorn <модуль>:app --reload
+uv run uvicorn backend.app.main:app --reload
 ```
-API: http://127.0.0.1:8000 · Документация: http://127.0.0.1:8000/docs
 
-### 6. Запусти фронтенд
+API documentation is available at:
+
+`http://localhost:8000/docs`
+
+Start the frontend in a separate terminal:
+
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
-Фронтенд: http://localhost:5173
 
-## Участие в разработке
+Frontend development server:
 
-Будем рады помощи. Если планируешь крупные изменения, сначала создай issue и обсуди их.
+`http://localhost:5173`
 
-1. Сделай fork репозитория
-2. Создай ветку под свою задачу
-3. Внеси изменения и закоммить
-4. Открой pull request
+> Local startup commands and environment configuration should be verified against the current project structure before release.
 
-## Лицензия
+## Testing
 
-Проект распространяется под лицензией [GNU AGPL-3.0](LICENSE).
+The backend includes automated tests using pytest.
+
+Run the test suite with:
+
+```bash
+uv run pytest
+```
+
+Tests are intended to cover authentication, database operations, API behavior, and application reliability.
+
+## Development Roadmap
+
+Development currently focuses on stabilizing the core publishing experience.
+
+**Phase 1 — Core Platform**
+
+Authentication, creator profiles, publishing, media uploads, and interactions.
+
+**Phase 2 — Content Experience**
+
+Rich-text editing, comments, drafts, bookmarks, and improved content management.
+
+**Phase 3 — Creator Support**
+
+Membership tiers, restricted content access, and TON-based payments.
+
+**Phase 4 — Production Readiness**
+
+Expanded automated testing, security improvements, performance optimization, and deployment documentation.
+
+Detailed progress is tracked in [ROADMAP.md](ROADMAP.md).
+
+## Contributing
+
+Contributions, suggestions, and bug reports are welcome.
+
+You can contribute by opening an issue, proposing improvements, or submitting a pull request.
+
+For significant changes, please open an issue first to discuss the proposed implementation.
+
+## License
+
+OpenDonate is licensed under the [GNU Affero General Public License v3.0](LICENSE).
+
+## Project Links
+
+- [GitHub Repository](https://github.com/Alley1818/OpenDonate)
+- [Development Roadmap](ROADMAP.md)
+- [Changelog](CHANGELOG.md)
+- [Issues](https://github.com/Alley1818/OpenDonate/issues)
+
+---
+
+**OpenDonate — Create, publish, and own your platform.**
