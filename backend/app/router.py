@@ -11,6 +11,7 @@ from backend.app.schemas import (
 )
 from backend.app.db import get_db
 from backend.app.auth.security import security
+from backend.app.auth.user_repository import UserRepository
 from backend.app.services.image_upload import (
     validate_image_size,
     validate_image,
@@ -22,19 +23,23 @@ router = APIRouter(
     tags=["posts"]
 )
 
+SITE_AUTHOR_ID = 1
+
 
 @router.post("", response_model=PostResponse, status_code=201)
 def add_post(
     data: PostCreate,
-    db=Depends(get_db)
+    payload: TokenPayload = Depends(security.access_token_required),
+    db: Session = Depends(get_db),
 ):
-    post = PostRepository.add_post(
-        data=data,
-        author_id=1,
-        db=db
-    )
+    if payload.sub != str(SITE_AUTHOR_ID):
+        raise HTTPException(status_code=403, detail="Only the site author can publish")
 
-    return post
+    author_id = int(payload.sub)
+    if UserRepository.get_user_by_id(author_id, db=db) is None:
+        raise HTTPException(status_code=401, detail="User not authorized")
+
+    return PostRepository.add_post(data=data, author_id=author_id, db=db)
 
 
 @router.get("", response_model=list[PostResponse], status_code=200)

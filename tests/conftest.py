@@ -42,6 +42,12 @@ def test_engine():
 def db_connection(test_engine):
     connection = test_engine.connect()
     transaction = connection.begin()
+    if (
+        connection.dialect.name == "sqlite"
+        and not connection.connection.driver_connection.in_transaction
+    ):
+        # Start the outer transaction before SQLite opens the first savepoint.
+        connection.exec_driver_sql("BEGIN")
 
     yield connection
 
